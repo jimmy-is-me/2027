@@ -111,8 +111,12 @@
   .cell-head .city{font-weight:900;font-size:16px;white-space:nowrap}
   .cell-head .name{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .live{margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--red);
-    font-weight:900;font-size:11px;letter-spacing:.08em;flex:none}
-  .live i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+    font-weight:900;font-size:11.5px;letter-spacing:.04em;flex:none;white-space:nowrap}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite;flex:none}
+  .live.scheduled{color:#8A5A00}
+  .live.scheduled i{background:#E8A317;animation:none}
+  .live.replay{color:var(--muted)}
+  .live.replay i{background:#9AA8B1;animation:none}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
   .audio-badge{display:none;background:var(--mint);color:#06503E;font-weight:900;
     font-size:12px;border-radius:999px;padding:3px 10px;flex:none}
@@ -248,10 +252,10 @@
     #stage{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
     body.focus-mode #stage{grid-template-columns:minmax(0,1fr)}
     .panel{padding:11px}
-    .cell-head{padding:7px 9px;min-height:40px}
+    .cell-head{padding:7px 9px;min-height:40px;flex-wrap:wrap;row-gap:2px}
     .cell-head .city{font-size:14.5px}
     .cell-head .name{display:none}
-    .live{font-size:10px}
+    .live{font-size:10.5px;letter-spacing:0}
     .cell-foot{padding:7px 9px}
     .cell-foot .meta{font-size:11.5px;min-width:100%}
     .mini{padding:6px 11px;font-size:12.5px}
@@ -398,7 +402,7 @@
     </details>
     <details>
       <summary>某一格播不出來？</summary>
-      <p>可能是該場尚未開播，或官方直播臨時調整。點該格的「YouTube ↗」直接到官方直播頁確認，播出時間與卡司以官方公告為準。</p>
+      <p>先看格子右上角的狀態標籤：「直播中」是正在播、「預定直播」標的是台灣開播時間、時間到才會開始、「重播」是已結束場次的完整重播。其他情況可能是官方直播臨時調整，點該格的「YouTube ↗」直接到官方頁確認，播出時間與卡司以官方公告為準。</p>
     </details>
     <details>
       <summary>影片來源與版權</summary>
@@ -418,22 +422,22 @@ var REFERRAL_CODE = "7AHKBP";
 
 var CHANNELS = [
   /* 台灣 8 場 */
-  { city:"台北", name:"臺北最HIGH新年城", id:"CxXm4gmvFmE", time:"19:00", meta:"A-Lin 壓軸 · 101 煙火", src:"臺北市政府" },
-  { city:"新北", name:"閃耀新北1314跨河煙火", id:"TpoWVegk_-Q", time:"19:00", meta:"20:27 煙火 13分14秒", src:"東森新聞" },
-  { city:"桃園", name:"SMART ON 啟航未來", id:"zPhqwstPvJU", time:"19:00", meta:"八三夭 · GX 鼓鼓＆蕭秉治", src:"中視新聞" },
-  { city:"台中", name:"台中最強跨年夜", id:"ARreFcj_WFk", time:"19:00", meta:"周湯豪 · 美秀集團", src:"三立新聞網" },
-  { city:"台南", name:"台南好Young跨年晚會", id:"sKKEEsO1cRU", time:"18:00", meta:"Solar 頌樂 · 玖壹壹", src:"TVBS NEWS" },
-  { city:"高雄", name:"雄嗨趴跨年晚會", id:"QpAJGpK2OU0", time:"19:00", meta:"FLOW × TRASH 壓軸", src:"壹電視" },
-  { city:"花蓮", name:"太平洋觀光節跨年演唱會", id:"nKZtpu-kq9U", time:"19:00", meta:"溫流 ONEW · 5566", src:"東森新聞" },
-  { city:"台東", name:"東漂去旅行跨年晚會", id:"tE_Ggfhwon0", time:"17:30", meta:"圭賢 · 告五人 · 徐佳瑩", src:"臺東縣政府" },
+  { city:"台北", status:"live", name:"臺北最HIGH新年城", id:"CxXm4gmvFmE", time:"19:00", meta:"A-Lin 壓軸 · 101 煙火", src:"臺北市政府" },
+  { city:"新北", status:"live", name:"閃耀新北1314跨河煙火", id:"TpoWVegk_-Q", time:"19:00", meta:"20:27 煙火 13分14秒", src:"東森新聞" },
+  { city:"桃園", status:"live", name:"SMART ON 啟航未來", id:"zPhqwstPvJU", time:"19:00", meta:"八三夭 · GX 鼓鼓＆蕭秉治", src:"中視新聞" },
+  { city:"台中", status:"live", name:"台中最強跨年夜", id:"ARreFcj_WFk", time:"19:00", meta:"周湯豪 · 美秀集團", src:"三立新聞網" },
+  { city:"台南", status:"live", name:"台南好Young跨年晚會", id:"sKKEEsO1cRU", time:"18:00", meta:"Solar 頌樂 · 玖壹壹", src:"TVBS NEWS" },
+  { city:"高雄", status:"live", name:"雄嗨趴跨年晚會", id:"QpAJGpK2OU0", time:"19:00", meta:"FLOW × TRASH 壓軸", src:"壹電視" },
+  { city:"花蓮", status:"live", name:"太平洋觀光節跨年演唱會", id:"nKZtpu-kq9U", time:"19:00", meta:"溫流 ONEW · 5566", src:"東森新聞" },
+  { city:"台東", status:"live", name:"東漂去旅行跨年晚會", id:"tE_Ggfhwon0", time:"17:30", meta:"圭賢 · 告五人 · 徐佳瑩", src:"臺東縣政府" },
   /* 國外熱門 7 場（依當地午夜換算台灣時間排序） */
-  { city:"雪梨", tag:"澳洲", name:"雪梨港跨年煙火", id:"mz-QvjKEcxs", when:"台灣 12/31 21:00 午夜", meta:"歌劇院 · 海港大橋煙火", src:"雪梨官方" },
-  { city:"東京", tag:"日本", name:"TOKYO NEW YEAR'S EVE 台場", id:"PXCP5F2GEd0", when:"台灣 12/31 23:00 午夜", meta:"台場煙火 · 天候可能調整", src:"東京都官方" },
-  { city:"首爾", tag:"韓國", name:"普信閣除夕敲鐘", id:"iRVuCQgnMi4", when:"台灣 12/31 23:00 午夜", meta:"33 下鐘聲迎新年", src:"首爾市政府" },
-  { city:"新加坡", tag:"新加坡", name:"濱海灣跨年煙火", id:"g092OWItdyI", when:"台灣 1/1 00:00 午夜", meta:"22:30 起四段煙火", src:"Marina Bay 官方" },
-  { city:"杜拜", tag:"阿聯", name:"哈里發塔跨年秀", id:"e9eUa-Ab06Q", when:"台灣 1/1 04:00 煙火", meta:"01:00 開播 · 太陽劇團演出", src:"Emaar 官方" },
-  { city:"倫敦", tag:"英國", name:"泰晤士河跨年煙火", id:"xTdk07zjml4", when:"台灣 1/1 08:00 午夜", meta:"大笨鐘敲響 · 官方轉播", src:"Sky News" },
-  { city:"紐約", tag:"美國", name:"時代廣場降球", id:"ndBNcbSdlQk", when:"台灣 1/1 13:00 降球", meta:"07:00 開播 · 官方 webcast", src:"Times Square 官方" }
+  { city:"雪梨", status:"replay", tag:"澳洲", name:"雪梨港跨年煙火", id:"mz-QvjKEcxs", when:"台灣 12/31 21:00 午夜", meta:"歌劇院 · 海港大橋煙火", src:"雪梨官方" },
+  { city:"東京", status:"scheduled", open:"23:00", tag:"日本", name:"TOKYO NEW YEAR'S EVE 台場", id:"PXCP5F2GEd0", when:"台灣 12/31 23:00 午夜", meta:"台場煙火 · 天候可能調整", src:"東京都官方" },
+  { city:"首爾", status:"live", tag:"韓國", name:"普信閣除夕敲鐘", id:"iRVuCQgnMi4", when:"台灣 12/31 23:00 午夜", meta:"33 下鐘聲迎新年", src:"首爾市政府" },
+  { city:"新加坡", status:"live", tag:"新加坡", name:"濱海灣跨年煙火", id:"g092OWItdyI", when:"台灣 1/1 00:00 午夜", meta:"22:30 起四段煙火", src:"Marina Bay 官方" },
+  { city:"杜拜", status:"scheduled", open:"01:00", tag:"阿聯", name:"哈里發塔跨年秀", id:"e9eUa-Ab06Q", when:"台灣 1/1 04:00 煙火", meta:"01:00 開播 · 太陽劇團演出", src:"Emaar 官方" },
+  { city:"倫敦", status:"scheduled", open:"08:00", tag:"英國", name:"泰晤士河跨年煙火", id:"xTdk07zjml4", when:"台灣 1/1 08:00 午夜", meta:"大笨鐘敲響 · 官方轉播", src:"Sky News" },
+  { city:"紐約", status:"scheduled", open:"07:00", tag:"美國", name:"時代廣場降球", id:"ndBNcbSdlQk", when:"台灣 1/1 13:00 降球", meta:"07:00 開播 · 官方 webcast", src:"Times Square 官方" }
 ];
 
 var state = {
@@ -450,6 +454,18 @@ var players = [], ready = [], cells = [], chanBtns = [];
 
 var stage = document.getElementById("stage");
 var chanList = document.getElementById("chanList");
+/* 依實際狀態標示：直播中 / 預定直播（台灣開播時間）/ 重播 */
+function statusText(ch){
+  if (ch.status === "scheduled") return "預定直播 " + ch.open + " 開播";
+  if (ch.status === "replay") return "重播";
+  return "直播中";
+}
+function statusBadge(ch){
+  var cls = ch.status === "scheduled" ? "live scheduled" :
+            ch.status === "replay" ? "live replay" : "live";
+  var label = ch.status === "scheduled" ? "預定 " + ch.open + " 開播" : statusText(ch);
+  return '<span class="' + cls + '" title="' + statusText(ch) + '（台灣時間）"><i></i>' + label + '</span>';
+}
 CHANNELS.forEach(function(ch, i){
   if (i === 0 || (ch.tag && !CHANNELS[i-1].tag)){
     var g = document.createElement("div");
@@ -466,13 +482,13 @@ CHANNELS.forEach(function(ch, i){
       (ch.tag ? '<span class="tag">' + ch.tag + '</span>' : '') +
       '<span class="name">' + ch.name + '</span>' +
       '<span class="audio-badge">🔊 聲音中</span>' +
-      '<span class="live"><i></i>LIVE</span>' +
+      statusBadge(ch) +
     '</div>' +
     '<div class="video"><div class="mount" id="mount-' + i + '"></div>' +
       '<button class="tap-layer" aria-label="放大看' + ch.city + '場"><span>⛶ 放大看這場</span></button>' +
     '</div>' +
     '<div class="cell-foot">' +
-      '<div class="meta">' + (ch.when ? '<b>' + ch.when + '</b>' : '<b>' + ch.time + '</b> 開播') + ' · ' + ch.meta + '<br>' + ch.src + ' YouTube 直播</div>' +
+      '<div class="meta">' + (ch.when ? '<b>' + ch.when + '</b>' : '<b>' + ch.time + '</b> 開播') + ' · ' + ch.meta + '<br>' + ch.src + ' YouTube ' + statusText(ch) + '</div>' +
       '<button class="mini sound-btn" aria-pressed="false">🔊 聲音</button>' +
       '<button class="mini primary zoom-btn">⛶ 放大</button>' +
       '<a class="mini" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + ch.id + '">YouTube ↗</a>' +
@@ -489,7 +505,7 @@ CHANNELS.forEach(function(ch, i){
 
   var item = document.createElement("button");
   item.innerHTML = ch.city + "場" + (ch.tag ? "（" + ch.tag + "）" : "") +
-    "<small>" + ch.name + " · " + (ch.when || ch.time + " 開播") + "</small>";
+    "<small>" + statusText(ch) + " · " + ch.name + " · " + (ch.when || ch.time + " 開播") + "</small>";
   item.setAttribute("aria-pressed", "false");
   item.addEventListener("click", function(){
     state.soundOn = true; state.pausedAll = false;
@@ -618,9 +634,12 @@ function applyState(){
   /* stat cards：反映實際狀態 */
   document.getElementById("statChannels").innerHTML =
     CHANNELS.length + " <small>場</small>";
-  document.getElementById("statPlaying").innerHTML = state.pausedAll
-    ? "0 <small>格</small>"
-    : vis.length + " <small>格</small>";
+  /* 只算真的直播中的格子，預定直播與重播不計入 */
+  var livePlaying = state.pausedAll ? 0 : vis.filter(function(i){
+    return CHANNELS[i].status === "live";
+  }).length;
+  document.getElementById("statPlaying").innerHTML =
+    livePlaying + " <small>格直播中</small>";
   document.getElementById("statAudio").textContent =
     (state.soundOn && !state.pausedAll) ? CHANNELS[hearing].city + "場" : "—";
 
