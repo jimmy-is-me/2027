@@ -190,6 +190,47 @@
     font-size:14.5px;max-width:calc(100vw - 32px);text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- fullscreen monitor wall ---------- */
+  #wall{position:relative}
+  .wall-bar{display:none}
+  body.wall-fs #wall{background:#070B0F;width:100%;height:100%}
+  body.wall-fs.wall-idle #wall{cursor:none}
+  body.wall-fs #stage{height:100%;gap:6px;padding:6px;
+    grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));
+    grid-template-rows:repeat(var(--rows,3),minmax(0,1fr))}
+  body.wall-fs .cell{background:#0E161D;border-color:#1B2833;border-radius:10px;
+    box-shadow:none;min-height:0}
+  body.wall-fs .cell.audio{border-color:#2FBF8F;box-shadow:0 0 0 2px rgba(47,191,143,.45)}
+  body.wall-fs .cell-head{padding:5px 10px;min-height:32px;color:#E8F1F5}
+  body.wall-fs .cell-head .name{color:#8FA6B3}
+  body.wall-fs .cell-foot{display:none}
+  body.wall-fs .video{flex:1;min-height:0;aspect-ratio:auto}
+  body.wall-fs .toast{bottom:96px}
+  body.wall-fs .wall-bar{display:flex;position:absolute;left:50%;bottom:18px;z-index:20;
+    transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;
+    align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;
+    width:max-content;max-width:calc(100% - 24px);padding:9px 12px;border-radius:999px;
+    background:rgba(10,18,24,.9);border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 18px 40px rgba(0,0,0,.45);color:#E8F1F5}
+  body.wall-fs .wall-bar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .wall-title{font-weight:900;font-size:14px;white-space:nowrap;padding:0 4px}
+  .wall-title b{color:#7FE3BE;font-variant-numeric:tabular-nums}
+  .wall-group{display:flex;gap:6px;align-items:center}
+  .wall-group[hidden]{display:none}
+  .wall-info{font-size:13px;font-weight:800;color:#B9CBD5;white-space:nowrap}
+  .wbtn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#E8F1F5;
+    font-weight:800;font-size:13.5px;border-radius:999px;padding:7px 14px;min-height:40px;white-space:nowrap}
+  .wbtn:hover{background:rgba(255,255,255,.16)}
+  .wbtn[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff}
+  .wbtn.primary{background:#fff;color:var(--ink);border-color:#fff}
+  .wbtn.exit{background:var(--red);border-color:var(--red);color:#fff}
+  .wall-sound{display:flex;align-items:center;gap:6px;font-size:15px}
+  .wall-sound select{background:rgba(255,255,255,.07);color:#E8F1F5;
+    border:1px solid rgba(255,255,255,.22);border-radius:999px;
+    padding:8px 10px;font:inherit;font-size:13.5px;font-weight:800;min-height:40px;cursor:pointer}
+  .wall-sound select option{color:var(--ink)}
+
   @media (max-width:1100px){
     .bench{grid-template-columns:minmax(0,1fr)}
     .chan-list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -216,11 +257,14 @@
     .mini{padding:6px 11px;font-size:12.5px}
     .seg button{padding:7px 12px;font-size:14px}
     .chan-list{grid-template-columns:1fr 1fr}
+    body.wall-fs .wall-bar{border-radius:24px;bottom:12px}
+    body.wall-fs .cell-head{padding:4px 7px;min-height:28px}
+    body.wall-fs .cell-head .city{font-size:13px}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .live i{animation:none}
-    .toast,.tap-layer span,button{transition:none}
+    .toast,.tap-layer span,button,body.wall-fs .wall-bar{transition:none}
   }
 </style>
 </head>
@@ -262,20 +306,49 @@
         <div class="seg small" id="densitySeg" role="group" aria-label="格數">
           <button data-density="4" aria-pressed="false">2×2</button>
           <button data-density="9" aria-pressed="true">3×3</button>
+          <button data-density="16" aria-pressed="false">4×4</button>
         </div>
         <div class="spacer"></div>
+        <button class="btn primary" id="wallBtn">⛶ 全螢幕監視器</button>
         <button class="btn warn" id="muteAllBtn" aria-pressed="true">🔊 開聲音</button>
         <button class="btn" id="pauseAllBtn" aria-pressed="false">⏸ 全部暫停</button>
       </div>
 
       <p class="hint" id="hintLine">多開時每格都在播，<b>只有標「🔊 聲音中」的那一格出聲</b>。點任一格畫面＝放大專心看（其他格自動暫停）；按格子下方的 🔊 可以換聲音來源。</p>
 
-      <div id="stage" aria-label="跨年晚會直播牆"></div>
+      <div id="wall">
+        <div id="stage" aria-label="跨年晚會直播牆"></div>
+        <div class="wall-bar" id="wallBar" role="toolbar" aria-label="全螢幕監視器控制列">
+          <span class="wall-title">▦ 監視器牆 <b id="wallCount">--:--:--</b></span>
+          <div class="wall-group" id="wallDensityGroup" role="group" aria-label="格數">
+            <button class="wbtn" data-density="4" aria-pressed="false">2×2</button>
+            <button class="wbtn" data-density="9" aria-pressed="false">3×3</button>
+            <button class="wbtn" data-density="16" aria-pressed="true">4×4</button>
+          </div>
+          <div class="wall-group" id="wallPagerGroup" hidden>
+            <button class="wbtn" id="wallPagePrev">◀ 上一組</button>
+            <span class="wall-info" id="wallPageInfo">第 1 組</span>
+            <button class="wbtn" id="wallPageNext">下一組 ▶</button>
+          </div>
+          <div class="wall-group" id="wallFocusGroup" hidden>
+            <button class="wbtn primary" id="wallBackBtn">▦ 返回多開</button>
+            <button class="wbtn" id="wallPrevBtn">◀ 上一台</button>
+            <button class="wbtn" id="wallNextBtn">下一台 ▶</button>
+          </div>
+          <label class="wall-sound">🔊
+            <select id="wallAudio" aria-label="聲音來源"></select>
+          </label>
+          <button class="wbtn" id="wallMuteBtn" aria-pressed="false">🔇 靜音</button>
+          <button class="wbtn" id="wallPauseBtn" aria-pressed="false">⏸ 暫停</button>
+          <button class="wbtn exit" id="wallExitBtn">✕ 退出全螢幕</button>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
 
       <div class="pager" id="pager">
-        <button class="btn" id="pagePrev">◀ 上一組 4 台</button>
+        <button class="btn" id="pagePrev">◀ 上一組</button>
         <span id="pageInfo">第 1 組</span>
-        <button class="btn" id="pageNext">下一組 4 台 ▶</button>
+        <button class="btn" id="pageNext">下一組 ▶</button>
       </div>
 
       <div class="focus-bar" id="focusBar">
@@ -320,6 +393,10 @@
       <p>點該格畫面或「⛶ 放大」，畫面會放大、其他場自動暫停。看完按「返回多開」，聲音會回到你原本選定的那一場。單台觀看模式則可以用上一台／下一台或方向鍵切台。</p>
     </details>
     <details>
+      <summary>桌面版全螢幕監視器怎麼用？</summary>
+      <p>按上方「⛶ 全螢幕監視器」，15 場會以 4×4 鋪滿整個螢幕，像監視器牆一樣一次看。移動滑鼠會叫出控制列，可切 2×2／3×3／4×4、換聲音來源、靜音或暫停，閒置幾秒自動隱藏。點任一格放大專心看（其他場暫停），按「返回多開」回到牆面；按 Esc 或「退出全螢幕」恢復原本版面。鍵盤按 F 也能進出全螢幕。</p>
+    </details>
+    <details>
       <summary>某一格播不出來？</summary>
       <p>可能是該場尚未開播，或官方直播臨時調整。點該格的「YouTube ↗」直接到官方直播頁確認，播出時間與卡司以官方公告為準。</p>
     </details>
@@ -335,7 +412,6 @@
     <p>直播來源：台灣與國外各主辦單位／地方政府／轉播媒體官方 YouTube 頻道，播出時間與卡司以官方公告為準；國外場次時間為換算後的台灣時間。影片版權屬各主辦單位與轉播媒體，本頁僅彙整官方直播連結供觀看，如有疑慮請至官方頻道收看。</p>
   </footer>
 </div>
-<div class="toast" id="toast" role="status"></div>
 
 <script>
 var REFERRAL_CODE = "7AHKBP";
@@ -367,7 +443,8 @@ var state = {
   audioIdx: 5,            /* 多開時出聲的那一格（預設高雄） */
   focusIdx: 5,
   soundOn: false,         /* 瀏覽器規定：第一次點擊後才能出聲 */
-  pausedAll: false
+  pausedAll: false,
+  wallFs: false           /* 全螢幕監視器牆中 */
 };
 var players = [], ready = [], cells = [], chanBtns = [];
 
@@ -418,7 +495,7 @@ CHANNELS.forEach(function(ch, i){
     state.soundOn = true; state.pausedAll = false;
     if (state.mode === "multi"){
       state.audioIdx = i;
-      if (state.density === 4) state.page = Math.floor(i / 4);
+      if (pageSize() > 0) state.page = Math.floor(i / pageSize());
       applyState(); toast("🔊 聲音來源：" + ch.city + "場");
     } else {
       state.focusIdx = i; applyState();
@@ -449,11 +526,24 @@ window.onYouTubeIframeAPIReady = function(){
   });
 };
 
+/* 分頁大小：2×2 永遠分頁；全螢幕牆的 3×3 也分頁填滿螢幕；其餘一次全顯示 */
+function pageSize(){
+  if (state.mode !== "multi") return 0;
+  if (state.density === 4) return 4;
+  if (state.wallFs && state.density === 9) return 9;
+  return 0;
+}
+function pageCount(){
+  var ps = pageSize();
+  return ps ? Math.ceil(CHANNELS.length / ps) : 1;
+}
 function visibleIdx(){
   if (state.mode !== "multi") return [state.focusIdx];
-  if (state.density === 4){
-    var start = state.page * 4, out = [];
-    for (var i = start; i < Math.min(start + 4, CHANNELS.length); i++) out.push(i);
+  var ps = pageSize();
+  if (ps){
+    state.page = Math.max(0, Math.min(state.page, pageCount() - 1));
+    var start = state.page * ps, out = [];
+    for (var i = start; i < Math.min(start + ps, CHANNELS.length); i++) out.push(i);
     return out;
   }
   return CHANNELS.map(function(_, i){ return i; });
@@ -462,9 +552,10 @@ function visibleIdx(){
 function applyState(){
   var vis = visibleIdx();
   document.body.classList.toggle("focus-mode", state.mode !== "multi");
-  stage.style.setProperty("--cols",
-    state.mode !== "multi" ? 1 :
-    state.density === 4 ? 2 : 3);
+  var cols = state.mode !== "multi" ? 1 :
+    state.density === 4 ? 2 : state.density === 16 ? 4 : 3;
+  stage.style.setProperty("--cols", cols);
+  stage.style.setProperty("--rows", Math.max(1, Math.ceil(vis.length / cols)));
 
   CHANNELS.forEach(function(ch, i){
     var isVis = vis.indexOf(i) >= 0;
@@ -493,13 +584,12 @@ function applyState(){
   document.getElementById("dockMulti").setAttribute("aria-pressed", String(state.mode === "multi"));
   document.getElementById("dockSingle").setAttribute("aria-pressed", String(state.mode !== "multi"));
   document.getElementById("densitySeg").style.display = state.mode === "multi" ? "" : "none";
-  document.querySelectorAll("#densitySeg button").forEach(function(b){
+  document.querySelectorAll("[data-density]").forEach(function(b){
     b.setAttribute("aria-pressed", String(Number(b.dataset.density) === state.density));
   });
-  document.getElementById("pager").classList.toggle("show",
-    state.mode === "multi" && state.density === 4);
+  document.getElementById("pager").classList.toggle("show", pageSize() > 0);
   document.getElementById("pageInfo").textContent =
-    "第 " + (state.page + 1) + " / " + Math.ceil(CHANNELS.length / 4) + " 組";
+    "第 " + (state.page + 1) + " / " + pageCount() + " 組";
 
   var hearing = state.mode === "multi" ? state.audioIdx : state.focusIdx;
   var pill = document.getElementById("soundPill");
@@ -518,7 +608,7 @@ function applyState(){
     state.mode === "remote" ? "▦ 切回多開監視器" : "▦ 返回多開";
   document.getElementById("hintLine").innerHTML =
     state.mode === "multi"
-      ? "多開時每格都在播，<b>只有標「🔊 聲音中」的那一格出聲</b>。點任一格畫面＝放大專心看（其他格自動暫停）；按格子下方的 🔊 可以換聲音來源。"
+      ? "多開時每格都在播，<b>只有標「🔊 聲音中」的那一格出聲</b>。點任一格畫面＝放大專心看（其他格自動暫停）；桌面按「⛶ 全螢幕監視器」可把 15 場以 4×4 鋪滿整個螢幕。"
       : "現在專心看 <b>" + CHANNELS[state.focusIdx].city + "場</b>，其他場已暫停。返回多開後，聲音會回到你選定的 <b>" + CHANNELS[state.audioIdx].city + "場</b>。";
   document.getElementById("chanNote").textContent =
     state.mode === "multi"
@@ -533,24 +623,40 @@ function applyState(){
     : vis.length + " <small>格</small>";
   document.getElementById("statAudio").textContent =
     (state.soundOn && !state.pausedAll) ? CHANNELS[hearing].city + "場" : "—";
+
+  /* 全螢幕監視器控制列同步 */
+  document.getElementById("wallDensityGroup").hidden = state.mode !== "multi";
+  document.getElementById("wallPagerGroup").hidden = pageSize() === 0;
+  document.getElementById("wallFocusGroup").hidden = state.mode === "multi";
+  document.getElementById("wallPageInfo").textContent =
+    "第 " + (state.page + 1) + " / " + pageCount() + " 組";
+  document.getElementById("wallAudio").value = String(hearing);
+  var wallMute = document.getElementById("wallMuteBtn");
+  wallMute.textContent = state.soundOn ? "🔊 聲音開" : "🔇 已靜音";
+  wallMute.setAttribute("aria-pressed", String(state.soundOn));
+  var wallPause = document.getElementById("wallPauseBtn");
+  wallPause.textContent = state.pausedAll ? "▶ 播放" : "⏸ 暫停";
+  wallPause.setAttribute("aria-pressed", String(state.pausedAll));
 }
 
 function enterFocus(i){
   state.focusIdx = i; state.mode = "focus";
   state.soundOn = true; state.pausedAll = false;
   applyState();
-  document.getElementById("workbench").scrollIntoView({ behavior:"smooth", block:"start" });
+  if (!state.wallFs)
+    document.getElementById("workbench").scrollIntoView({ behavior:"smooth", block:"start" });
   toast("⛶ " + CHANNELS[i].city + "場放大中，其他場已暫停");
 }
 function goMulti(){
   state.mode = "multi";
-  if (state.density === 4) state.page = Math.floor(state.audioIdx / 4);
+  if (pageSize() > 0) state.page = Math.floor(state.audioIdx / pageSize());
   applyState();
 }
 function goSingle(){
   state.mode = "remote"; state.soundOn = true; state.pausedAll = false;
   applyState();
-  document.getElementById("workbench").scrollIntoView({ behavior:"smooth", block:"start" });
+  if (!state.wallFs)
+    document.getElementById("workbench").scrollIntoView({ behavior:"smooth", block:"start" });
 }
 
 document.getElementById("modeMulti").addEventListener("click", goMulti);
@@ -566,20 +672,19 @@ document.getElementById("dockChan").addEventListener("click", function(){
 document.getElementById("dockHelp").addEventListener("click", function(){
   document.getElementById("faq").scrollIntoView({ behavior:"smooth", block:"start" });
 });
-document.querySelectorAll("#densitySeg button").forEach(function(b){
+document.querySelectorAll("[data-density]").forEach(function(b){
   b.addEventListener("click", function(){
     state.density = Number(b.dataset.density);
-    if (state.density === 4) state.page = Math.floor(state.audioIdx / 4);
+    state.page = pageSize() > 0 ? Math.floor(state.audioIdx / pageSize()) : 0;
     applyState();
   });
 });
-var pageCount = Math.ceil(CHANNELS.length / 4);
-document.getElementById("pagePrev").addEventListener("click", function(){
-  state.page = (state.page - 1 + pageCount) % pageCount; applyState();
-});
-document.getElementById("pageNext").addEventListener("click", function(){
-  state.page = (state.page + 1) % pageCount; applyState();
-});
+function stepPage(d){
+  var pc = pageCount();
+  state.page = (state.page + d + pc) % pc; applyState();
+}
+document.getElementById("pagePrev").addEventListener("click", function(){ stepPage(-1); });
+document.getElementById("pageNext").addEventListener("click", function(){ stepPage(1); });
 document.getElementById("backBtn").addEventListener("click", function(){
   goMulti();
   toast("▦ 回到多開，聲音：" + CHANNELS[state.audioIdx].city + "場");
@@ -609,11 +714,116 @@ document.getElementById("fsBtn").addEventListener("click", function(){
   if (v.requestFullscreen) v.requestFullscreen();
 });
 document.addEventListener("keydown", function(e){
-  if (state.mode === "multi") return;
-  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" ||
+      e.target.tagName === "SELECT")) return;
+  if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey){
+    if (state.wallFs) document.exitFullscreen(); else enterWall();
+    return;
+  }
+  if (state.mode === "multi"){
+    if (state.wallFs && pageSize() > 0){
+      if (e.key === "ArrowRight") stepPage(1);
+      if (e.key === "ArrowLeft") stepPage(-1);
+    }
+    return;
+  }
   if (e.key === "ArrowRight") step(1);
   if (e.key === "ArrowLeft") step(-1);
-  if (e.key === "Escape") document.getElementById("backBtn").click();
+  if (e.key === "Escape" && !state.wallFs) document.getElementById("backBtn").click();
+});
+
+/* ---------- 全螢幕監視器牆 ---------- */
+var wall = document.getElementById("wall");
+var wallBar = document.getElementById("wallBar");
+var wallAudio = document.getElementById("wallAudio");
+CHANNELS.forEach(function(ch, i){
+  var opt = document.createElement("option");
+  opt.value = String(i);
+  opt.textContent = ch.city + "場" + (ch.tag ? "（" + ch.tag + "）" : "");
+  wallAudio.appendChild(opt);
+});
+wallAudio.addEventListener("change", function(){
+  var i = Number(wallAudio.value);
+  state.soundOn = true; state.pausedAll = false;
+  if (state.mode === "multi"){
+    state.audioIdx = i;
+    if (pageSize() > 0) state.page = Math.floor(i / pageSize());
+  } else state.focusIdx = i;
+  applyState(); pokeWallBar();
+  toast("🔊 現在聽：" + CHANNELS[i].city + "場");
+});
+
+var savedWall = null;
+function restoreSavedWall(){
+  if (!savedWall) return;
+  state.density = savedWall.density;
+  state.page = savedWall.page;
+  state.mode = savedWall.mode;
+  savedWall = null;
+}
+function enterWall(){
+  if (!wall.requestFullscreen){
+    toast("這個瀏覽器不支援全螢幕監視器，請用桌面版 Chrome / Edge 開啟");
+    return;
+  }
+  savedWall = { mode: state.mode, density: state.density, page: state.page };
+  state.mode = "multi"; state.density = 16; state.page = 0; state.pausedAll = false;
+  applyState();
+  var p = wall.requestFullscreen();
+  if (p && p.catch) p.catch(function(){
+    restoreSavedWall(); applyState();
+    toast("全螢幕被瀏覽器擋下了，請再點一次，或改用桌面瀏覽器開啟");
+  });
+}
+document.getElementById("wallBtn").addEventListener("click", enterWall);
+document.getElementById("wallExitBtn").addEventListener("click", function(){
+  if (document.exitFullscreen) document.exitFullscreen();
+});
+document.addEventListener("fullscreenchange", function(){
+  var fs = document.fullscreenElement === wall;
+  state.wallFs = fs;
+  document.body.classList.toggle("wall-fs", fs);
+  if (fs){
+    applyState(); pokeWallBar();
+    toast("⛶ 監視器牆：點一格放大，移動滑鼠叫出控制列，Esc 退出");
+  } else {
+    document.body.classList.remove("wall-idle");
+    wallBar.classList.remove("show");
+    clearTimeout(wallIdleTimer);
+    restoreSavedWall();
+    applyState();
+  }
+});
+
+var wallIdleTimer;
+function pokeWallBar(){
+  if (!state.wallFs) return;
+  wallBar.classList.add("show");
+  document.body.classList.remove("wall-idle");
+  clearTimeout(wallIdleTimer);
+  wallIdleTimer = setTimeout(function(){
+    if (wallBar.matches(":focus-within")){ pokeWallBar(); return; }
+    wallBar.classList.remove("show");
+    document.body.classList.add("wall-idle");
+  }, 2800);
+}
+wall.addEventListener("mousemove", pokeWallBar);
+wall.addEventListener("touchstart", pokeWallBar, { passive: true });
+wallBar.addEventListener("focusin", pokeWallBar);
+
+document.getElementById("wallPagePrev").addEventListener("click", function(){ stepPage(-1); pokeWallBar(); });
+document.getElementById("wallPageNext").addEventListener("click", function(){ stepPage(1); pokeWallBar(); });
+document.getElementById("wallBackBtn").addEventListener("click", function(){
+  goMulti(); pokeWallBar();
+  toast("▦ 回到監視器牆，聲音：" + CHANNELS[state.audioIdx].city + "場");
+});
+document.getElementById("wallPrevBtn").addEventListener("click", function(){ step(-1); pokeWallBar(); });
+document.getElementById("wallNextBtn").addEventListener("click", function(){ step(1); pokeWallBar(); });
+document.getElementById("wallMuteBtn").addEventListener("click", function(){
+  state.soundOn = !state.soundOn; applyState(); pokeWallBar();
+});
+document.getElementById("wallPauseBtn").addEventListener("click", function(){
+  state.pausedAll = !state.pausedAll; applyState(); pokeWallBar();
 });
 
 /* ---------- countdown (Asia/Taipei) ---------- */
@@ -626,12 +836,14 @@ function tick(){
   }).format(now);
   document.getElementById("nowLine").textContent = "台北時間 " + tpe;
   var el = document.getElementById("statCount");
+  var wallEl = document.getElementById("wallCount");
   var diff = TARGET - now.getTime();
-  if (diff <= 0){ el.textContent = "🎆 新年快樂"; return; }
+  if (diff <= 0){ el.textContent = "🎆 新年快樂"; wallEl.textContent = "🎆 新年快樂"; return; }
   var s = Math.floor(diff / 1000);
   var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-  el.textContent =
-    String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(sec).padStart(2,"0");
+  var txt = String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(sec).padStart(2,"0");
+  el.textContent = txt;
+  wallEl.textContent = txt;
 }
 tick(); setInterval(tick, 1000);
 
