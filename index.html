@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="台北、高雄、台東、台中、台南、花蓮等跨年晚會官方直播，多開監視器畫面、點格放大、只有一格出聲，在家輕鬆跨年！" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="跨年晚會影片" />
+<meta property="og:locale" content="zh_TW" />
+<meta property="og:title" content="跨年晚會影片｜全台 8 場直播多開一起看" />
+<meta property="og:description" content="台北、高雄、台東、台中、台南、花蓮等跨年晚會官方直播，多開監視器畫面、點格放大、只有一格出聲，在家輕鬆跨年！" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="跨年晚會影片｜全台 8 場直播多開一起看" />
+<meta name="twitter:description" content="台北、高雄、台東、台中、台南、花蓮等跨年晚會官方直播，多開監視器畫面、點格放大、只有一格出聲，在家輕鬆跨年！" />
+<link rel="icon" href="data:," />
+<title>跨年晚會影片｜全台 8 場直播多開一起看</title>
+<style>
+  :root{
+    --bg:#F3F5F4; --ink:#14202A; --muted:#54636E;
+    --blue:#D8E9FA; --mint:#DBF3E9;
+    --card:rgba(255,255,255,.84); --line:#E2E8EA; --input:#F7F9FA;
+    --dark:#14202A; --red:#D92D3E; --teal:#0B7A63; --radius:22px;
+    --shadow:0 10px 30px rgba(20,32,42,.06);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);
+    background:
+      radial-gradient(760px 460px at 96% -140px, var(--blue), transparent 62%),
+      radial-gradient(680px 560px at -180px 32%, var(--mint), transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;
+    line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit;cursor:pointer;min-height:42px;transition:background-color .2s,color .2s,border-color .2s,transform .15s}
+  button:active{transform:translateY(1px)}
+  a{color:var(--teal)}
+  :focus-visible{outline:3px solid #7FB6E8;outline-offset:2px}
+  .wrap{max-width:1440px;margin:0 auto;padding:20px 22px 44px 104px}
+
+  /* ---------- floating toolbar ---------- */
+  .dock{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:50;
+    display:flex;flex-direction:column;gap:6px;background:var(--dark);color:#fff;
+    border-radius:999px;padding:10px 8px;box-shadow:0 16px 36px rgba(20,32,42,.24)}
+  .dock button{border:0;background:transparent;color:#C9D6DE;border-radius:999px;
+    min-width:56px;min-height:54px;padding:6px 4px;font-size:12px;font-weight:800;line-height:1.3}
+  .dock button .ic{display:block;font-size:19px;line-height:1.25}
+  .dock button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+  .dock button:hover{color:#fff}
+  .dock button[aria-pressed="true"]:hover{color:var(--ink)}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start;justify-content:space-between;padding:4px 2px 14px}
+  .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand h1{margin:0;font-size:clamp(28px,4vw,40px);font-weight:900;letter-spacing:.01em;line-height:1.2}
+  .lab{background:var(--dark);color:#fff;font-size:11px;font-weight:900;letter-spacing:.14em;
+    border-radius:999px;padding:3px 10px}
+  .subtitle{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+  .subtitle .now{font-variant-numeric:tabular-nums}
+  .sound-pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid #fff;
+    box-shadow:var(--shadow);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:800}
+  .sound-pill .dot{width:9px;height:9px;border-radius:50%;background:#9AA8B1;flex:none}
+  .sound-pill.on .dot{background:var(--teal);box-shadow:0 0 0 4px var(--mint)}
+
+  /* ---------- stat cards ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid #fff;border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px 18px;min-width:0}
+  .stat .label{font-size:13px;font-weight:800;color:var(--muted);margin:0 0 4px}
+  .stat .value{font-size:clamp(22px,3vw,30px);font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .value small{font-size:.55em;font-weight:800;color:var(--muted)}
+  .stat.grad{background:linear-gradient(120deg,var(--blue),var(--mint));border-color:#fff}
+  .stat.grad .label{color:#33505F}
+
+  /* ---------- workbench layout ---------- */
+  .bench{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:14px;align-items:start}
+  .panel{background:var(--card);border:1px solid #fff;border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px;min-width:0}
+  .panel h2{margin:2px 2px 10px;font-size:17px;font-weight:900}
+  .panel .panel-note{margin:-4px 2px 10px;color:var(--muted);font-size:13px}
+  .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+  /* ---------- control bar ---------- */
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .seg{display:flex;background:var(--input);border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14.5px;
+    padding:7px 15px;border-radius:999px;min-height:40px}
+  .seg button[aria-pressed="true"]{background:var(--dark);color:#fff}
+  .seg.small button{font-size:13.5px;padding:6px 12px}
+  .bar .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:800;
+    border-radius:999px;padding:8px 16px;font-size:14px}
+  .btn.primary{background:var(--dark);border-color:var(--dark);color:#fff}
+  .btn.warn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+  .hint{font-size:13.5px;color:var(--muted);margin:0 2px 12px}
+  .hint b{color:var(--ink)}
+
+  /* ---------- stage / cells ---------- */
+  #stage{display:grid;gap:12px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+  .cell{background:#fff;border:2px solid #fff;border-radius:var(--radius);overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:var(--shadow);min-width:0}
+  .cell.audio{border-color:#8FD8BE;box-shadow:0 0 0 3px var(--mint),var(--shadow)}
+  .cell.hidden-cell{display:none}
+  .cell-head{display:flex;align-items:center;gap:7px;padding:9px 12px;min-height:44px;min-width:0}
+  .num{background:linear-gradient(120deg,var(--blue),var(--mint));color:var(--ink);
+    font-weight:900;font-size:12px;border-radius:8px;padding:2px 7px;flex:none}
+  .cell-head .city{font-weight:900;font-size:16px;white-space:nowrap}
+  .cell-head .name{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .live{margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--red);
+    font-weight:900;font-size:11px;letter-spacing:.08em;flex:none}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .audio-badge{display:none;background:var(--mint);color:#06503E;font-weight:900;
+    font-size:12px;border-radius:999px;padding:3px 10px;flex:none}
+  .cell.audio .audio-badge{display:inline-block}
+  .video{position:relative;aspect-ratio:16/9;background:#0B1116}
+  .video iframe,.video .mount{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .tap-layer{position:absolute;inset:0;z-index:2;background:transparent;border:0;padding:0;min-height:0}
+  .tap-layer span{position:absolute;right:8px;bottom:8px;background:rgba(20,32,42,.78);color:#fff;
+    font-size:12px;font-weight:700;border-radius:999px;padding:5px 11px;opacity:0;transition:opacity .2s}
+  .tap-layer:hover span,.tap-layer:focus-visible span{opacity:1}
+  body.focus-mode .tap-layer{display:none}
+  .cell-foot{display:flex;align-items:center;gap:6px;padding:9px 12px;flex-wrap:wrap}
+  .cell-foot .meta{font-size:12.5px;color:var(--muted);margin-right:auto;line-height:1.5;flex:1;min-width:130px}
+  .cell-foot .meta b{color:var(--teal);font-variant-numeric:tabular-nums}
+  .mini{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+    padding:6px 13px;font-size:13px;font-weight:800;min-height:40px}
+  .mini[aria-pressed="true"]{background:var(--dark);border-color:var(--dark);color:#fff}
+  .mini.primary{background:var(--dark);border-color:var(--dark);color:#fff}
+  a.mini{display:inline-flex;align-items:center;text-decoration:none;color:var(--muted)}
+
+  body.focus-mode #stage{grid-template-columns:minmax(0,1fr)}
+  body.focus-mode .cell-head .city{font-size:21px}
+  body.focus-mode .cell-head .name{font-size:14px}
+  .focus-bar{display:none;margin-top:12px;gap:8px;flex-wrap:wrap;align-items:center}
+  body.focus-mode .focus-bar{display:flex}
+  .focus-bar .btn{flex:1;min-width:118px;padding:11px 10px;font-size:14.5px}
+  .pager{display:none;align-items:center;justify-content:center;gap:14px;margin-top:12px;font-weight:800;flex-wrap:wrap}
+  .pager.show{display:flex}
+  .pager .btn{min-width:128px}
+
+  /* ---------- channel list ---------- */
+  .chan-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chan-list button{text-align:left;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:16px;padding:10px 12px;font-weight:900;font-size:15px;line-height:1.4;min-width:0}
+  .chan-list button small{display:block;color:var(--muted);font-weight:600;font-size:11.5px;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chan-list button[aria-pressed="true"]{border-color:#8FD8BE;background:linear-gradient(120deg,rgba(216,233,250,.65),rgba(219,243,233,.65));
+    box-shadow:inset 0 0 0 1px #8FD8BE}
+
+  /* ---------- promo ---------- */
+  .promo{background:linear-gradient(150deg,rgba(216,233,250,.75),rgba(219,243,233,.75));
+    border:1px solid #fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .promo h2{margin:0 0 6px;font-size:18px;font-weight:900}
+  .promo p{margin:0 0 14px;color:#33505F;font-size:14px;line-height:1.75}
+  .code-row{display:flex;gap:8px;flex-wrap:wrap}
+  .code-input{flex:1;min-width:120px;background:var(--input);border:1px solid var(--line);
+    border-radius:13px;padding:11px 14px;font-size:19px;font-weight:900;letter-spacing:.14em;
+    text-align:center;color:var(--ink);font-family:inherit}
+  .copy-btn{background:var(--dark);border:1px solid var(--dark);color:#fff;font-weight:900;
+    border-radius:999px;padding:11px 20px;font-size:14.5px}
+  .join-btn{display:inline-flex;align-items:center;justify-content:center;background:#fff;
+    border:1px solid var(--line);color:var(--ink);font-weight:900;border-radius:999px;
+    padding:11px 20px;font-size:14.5px;text-decoration:none;min-height:42px}
+  .promo .join-row{margin-top:8px;display:flex}
+  .promo .join-row .join-btn{flex:1}
+
+  /* ---------- FAQ / footer ---------- */
+  .faq{margin-top:14px}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:12px 16px;margin-bottom:8px}
+  .faq summary{font-weight:900;cursor:pointer;min-height:28px}
+  .faq details p{margin:8px 0 2px;color:var(--muted);font-size:14px}
+  footer{margin-top:14px;background:linear-gradient(120deg,rgba(216,233,250,.8),rgba(219,243,233,.8));
+    border:1px solid #fff;border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px 22px;color:#33505F;font-size:13.5px;line-height:1.85}
+  footer .f-brand{font-size:16px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  footer p{margin:8px 0 0}
+  footer .f-code{font-weight:900;color:var(--ink);letter-spacing:.08em}
+  .toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--dark);color:#fff;font-weight:900;
+    padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:60;
+    font-size:14.5px;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1100px){
+    .bench{grid-template-columns:minmax(0,1fr)}
+    .chan-list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  }
+  @media (max-width:900px){
+    .wrap{padding:16px 14px calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .dock{left:50%;top:auto;transform:translateX(-50%);
+      bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      flex-direction:row;padding:8px}
+    .dock button{min-width:64px;min-height:52px}
+    .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media (max-width:700px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #stage{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    body.focus-mode #stage{grid-template-columns:minmax(0,1fr)}
+    .panel{padding:11px}
+    .cell-head{padding:7px 9px;min-height:40px}
+    .cell-head .city{font-size:14.5px}
+    .cell-head .name{display:none}
+    .live{font-size:10px}
+    .cell-foot{padding:7px 9px}
+    .cell-foot .meta{font-size:11.5px;min-width:100%}
+    .mini{padding:6px 11px;font-size:12.5px}
+    .seg button{padding:7px 12px;font-size:14px}
+    .chan-list{grid-template-columns:1fr 1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .live i{animation:none}
+    .toast,.tap-layer span,button{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<nav class="dock" aria-label="主要功能">
+  <button id="dockMulti" aria-pressed="true"><span class="ic" aria-hidden="true">▦</span>多開</button>
+  <button id="dockSingle" aria-pressed="false"><span class="ic" aria-hidden="true">▶</span>單台</button>
+  <button id="dockChan" aria-pressed="false"><span class="ic" aria-hidden="true">☰</span>頻道</button>
+  <button id="dockHelp" aria-pressed="false"><span class="ic" aria-hidden="true">?</span>說明</button>
+</nav>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand">
+        <h1>跨年晚會影片</h1>
+        <span class="lab">LAB</span>
+      </div>
+      <p class="subtitle">全台 8 場官方直播一次看 · <span class="now" id="nowLine">台北時間 --</span></p>
+    </div>
+    <div class="sound-pill" id="soundPill"><span class="dot"></span><span id="soundText">全部靜音 · 點 🔊 開聲音</span></div>
+  </header>
+
+  <section class="stats" aria-label="即時狀態">
+    <div class="stat"><p class="label">收錄場次</p><div class="value" id="statChannels">—</div></div>
+    <div class="stat"><p class="label">目前播放中</p><div class="value" id="statPlaying">—</div></div>
+    <div class="stat"><p class="label">聲音來源</p><div class="value" id="statAudio">—</div></div>
+    <div class="stat grad"><p class="label">距離 2027 倒數</p><div class="value" id="statCount">—</div></div>
+  </section>
+
+  <div class="bench">
+    <main class="panel" id="workbench" aria-label="影片工作台">
+      <div class="bar" role="toolbar" aria-label="播放控制">
+        <div class="seg" role="group" aria-label="模式">
+          <button id="modeMulti" aria-pressed="true">▦ 多開監視器</button>
+          <button id="modeRemote" aria-pressed="false">▶ 單台觀看</button>
+        </div>
+        <div class="seg small" id="densitySeg" role="group" aria-label="格數">
+          <button data-density="4" aria-pressed="false">2×2</button>
+          <button data-density="9" aria-pressed="true">3×3</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn warn" id="muteAllBtn" aria-pressed="true">🔊 開聲音</button>
+        <button class="btn" id="pauseAllBtn" aria-pressed="false">⏸ 全部暫停</button>
+      </div>
+
+      <p class="hint" id="hintLine">多開時每格都在播，<b>只有標「🔊 聲音中」的那一格出聲</b>。點任一格畫面＝放大專心看（其他格自動暫停）；按格子下方的 🔊 可以換聲音來源。</p>
+
+      <div id="stage" aria-label="跨年晚會直播牆"></div>
+
+      <div class="pager" id="pager">
+        <button class="btn" id="pagePrev">◀ 上一組 4 台</button>
+        <span id="pageInfo">第 1 / 2 組</span>
+        <button class="btn" id="pageNext">下一組 4 台 ▶</button>
+      </div>
+
+      <div class="focus-bar" id="focusBar">
+        <button class="btn primary" id="backBtn">▦ 返回多開</button>
+        <button class="btn" id="prevBtn">◀ 上一台</button>
+        <button class="btn" id="nextBtn">下一台 ▶</button>
+        <button class="btn" id="focusMuteBtn" aria-pressed="false">🔊 聲音開</button>
+        <button class="btn" id="setAudioBtn">設為多開聲音來源</button>
+        <button class="btn" id="fsBtn">⛶ 全螢幕</button>
+      </div>
+    </main>
+
+    <aside class="side">
+      <section class="panel" id="chanPanel" aria-label="頻道清單">
+        <h2>頻道清單</h2>
+        <p class="panel-note" id="chanNote">多開時點城市＝換聲音來源；單台時點城市＝直接切台。</p>
+        <nav class="chan-list" id="chanList" aria-label="選擇場次"></nav>
+      </section>
+
+      <section class="promo" id="promo" aria-label="Muse 推廣碼">
+        <h2>🎆 用 Muse 一起跨年</h2>
+        <p>快來試試個人 AI 助理 Muse！只要在加入後的 48 小時內至「設定」中兌換我的代碼，我們就能各自獲得 10 億個 Muse 符元。</p>
+        <div class="code-row">
+          <input class="code-input" id="codeBox" type="text" value="7AHKBP" readonly aria-label="Muse 推廣代碼" />
+          <button class="copy-btn" id="copyBtn">複製代碼</button>
+        </div>
+        <div class="join-row">
+          <a class="join-btn" href="https://muse.ai/join" target="_blank" rel="noopener">前往加入 Muse ↗</a>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="panel faq" id="faq" aria-label="使用說明與常見問題">
+    <h2>使用說明</h2>
+    <details open>
+      <summary>怎麼開聲音？為什麼只有一格有聲音？</summary>
+      <p>瀏覽器規定要先點一下才能出聲。按任一格下方的「🔊 聲音」，或上方「開聲音」，就會聽到標示「聲音中」的那一場；其他格保持靜音，才不會八場聲音打架。想換聽哪一場，點該格的 🔊 或右側頻道清單即可。</p>
+    </details>
+    <details>
+      <summary>想專心看一場怎麼辦？</summary>
+      <p>點該格畫面或「⛶ 放大」，畫面會放大、其他場自動暫停。看完按「返回多開」，聲音會回到你原本選定的那一場。單台觀看模式則可以用上一台／下一台或方向鍵切台。</p>
+    </details>
+    <details>
+      <summary>某一格播不出來？</summary>
+      <p>可能是該場尚未開播，或官方直播臨時調整。點該格的「YouTube ↗」直接到官方直播頁確認，播出時間與卡司以官方公告為準。</p>
+    </details>
+    <details>
+      <summary>影片來源與版權</summary>
+      <p>本頁只嵌入各主辦單位與轉播媒體的官方 YouTube 直播播放，不下載、不重製、不擷取影片內容。影片版權屬各主辦單位與轉播媒體，本頁僅彙整官方直播連結供觀看，如有疑慮請至官方頻道收看。</p>
+    </details>
+  </section>
+
+  <footer>
+    <div class="f-brand">跨年晚會影片 <span class="lab">LAB</span></div>
+    <p>快來試試個人 AI 助理 Muse！加入後 48 小時內至「設定」兌換代碼 <span class="f-code">7AHKBP</span>，我們就能各自獲得 10 億個 Muse 符元。<a href="https://muse.ai/join" target="_blank" rel="noopener">https://muse.ai/join</a></p>
+    <p>直播來源：各主辦單位／轉播電視台官方 YouTube 頻道，播出時間與卡司以官方公告為準。影片版權屬各主辦單位與轉播媒體，本頁僅彙整官方直播連結供觀看，如有疑慮請至官方頻道收看。</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var REFERRAL_CODE = "7AHKBP";
+
+var CHANNELS = [
+  { city:"台北", name:"臺北最HIGH新年城", id:"CxXm4gmvFmE", time:"19:00", meta:"A-Lin 壓軸 · 101 煙火", src:"臺北市政府" },
+  { city:"新北", name:"閃耀新北1314跨河煙火", id:"TpoWVegk_-Q", time:"19:00", meta:"20:27 煙火 13分14秒", src:"東森新聞" },
+  { city:"桃園", name:"SMART ON 啟航未來", id:"zPhqwstPvJU", time:"19:00", meta:"八三夭 · GX 鼓鼓＆蕭秉治", src:"中視新聞" },
+  { city:"台中", name:"台中最強跨年夜", id:"JHzS3OUBtJU", time:"19:00", meta:"周湯豪 · 美秀集團", src:"三立新聞網" },
+  { city:"台南", name:"台南好Young跨年晚會", id:"sKKEEsO1cRU", time:"18:00", meta:"Solar 頌樂 · 玖壹壹", src:"TVBS NEWS" },
+  { city:"高雄", name:"雄嗨趴跨年晚會", id:"QpAJGpK2OU0", time:"19:00", meta:"FLOW × TRASH 壓軸", src:"壹電視" },
+  { city:"花蓮", name:"太平洋觀光節跨年演唱會", id:"nKZtpu-kq9U", time:"19:00", meta:"溫流 ONEW · 5566", src:"東森新聞" },
+  { city:"台東", name:"東漂去旅行跨年晚會", id:"tE_Ggfhwon0", time:"17:30", meta:"圭賢 · 告五人 · 徐佳瑩", src:"臺東縣政府" }
+];
+
+var state = {
+  mode: "multi",          /* multi | focus | remote */
+  density: window.innerWidth < 700 ? 4 : 9,
+  page: 0,
+  audioIdx: 5,            /* 多開時出聲的那一格（預設高雄） */
+  focusIdx: 5,
+  soundOn: false,         /* 瀏覽器規定：第一次點擊後才能出聲 */
+  pausedAll: false
+};
+var players = [], ready = [], cells = [];
+
+var stage = document.getElementById("stage");
+var chanList = document.getElementById("chanList");
+CHANNELS.forEach(function(ch, i){
+  var cell = document.createElement("section");
+  cell.className = "cell";
+  cell.innerHTML =
+    '<div class="cell-head">' +
+      '<span class="num">' + String(i+1).padStart(2,"0") + '</span>' +
+      '<span class="city">' + ch.city + '</span>' +
+      '<span class="name">' + ch.name + '</span>' +
+      '<span class="audio-badge">🔊 聲音中</span>' +
+      '<span class="live"><i></i>LIVE</span>' +
+    '</div>' +
+    '<div class="video"><div class="mount" id="mount-' + i + '"></div>' +
+      '<button class="tap-layer" aria-label="放大看' + ch.city + '場"><span>⛶ 放大看這場</span></button>' +
+    '</div>' +
+    '<div class="cell-foot">' +
+      '<div class="meta"><b>' + ch.time + '</b> 開播 · ' + ch.meta + '<br>' + ch.src + ' YouTube 直播</div>' +
+      '<button class="mini sound-btn" aria-pressed="false">🔊 聲音</button>' +
+      '<button class="mini primary zoom-btn">⛶ 放大</button>' +
+      '<a class="mini" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + ch.id + '">YouTube ↗</a>' +
+    '</div>';
+  stage.appendChild(cell);
+  cells.push(cell);
+  cell.querySelector(".tap-layer").addEventListener("click", function(){ enterFocus(i); });
+  cell.querySelector(".zoom-btn").addEventListener("click", function(){ enterFocus(i); });
+  cell.querySelector(".sound-btn").addEventListener("click", function(){
+    state.audioIdx = i; state.soundOn = true; state.pausedAll = false;
+    if (state.mode !== "multi") state.focusIdx = i;
+    applyState(); toast("🔊 現在聽：" + CHANNELS[i].city + "場");
+  });
+
+  var item = document.createElement("button");
+  item.innerHTML = ch.city + "場<small>" + ch.name + " · " + ch.time + " 開播</small>";
+  item.setAttribute("aria-pressed", "false");
+  item.addEventListener("click", function(){
+    state.soundOn = true; state.pausedAll = false;
+    if (state.mode === "multi"){
+      state.audioIdx = i;
+      if (state.density === 4) state.page = Math.floor(i / 4);
+      applyState(); toast("🔊 聲音來源：" + ch.city + "場");
+    } else {
+      state.focusIdx = i; applyState();
+      toast("▶ " + ch.city + "場 · " + ch.name);
+    }
+  });
+  chanList.appendChild(item);
+});
+
+/* ---------- YouTube IFrame API（官方直播嵌入） ---------- */
+var tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = function(){
+  CHANNELS.forEach(function(ch, i){
+    players[i] = new YT.Player("mount-" + i, {
+      videoId: ch.id,
+      playerVars: { autoplay:1, mute:1, playsinline:1, rel:0, controls:1 },
+      events: {
+        onReady: function(){ ready[i] = true; applyState(); },
+        onError: function(){
+          cells[i].querySelector(".meta").innerHTML =
+            "⚠️ 這格暫時播不出來，點右邊 YouTube ↗ 到官方頁看";
+        }
+      }
+    });
+  });
+};
+
+function visibleIdx(){
+  if (state.mode !== "multi") return [state.focusIdx];
+  if (state.density === 4){
+    var start = state.page * 4, out = [];
+    for (var i = start; i < Math.min(start + 4, CHANNELS.length); i++) out.push(i);
+    return out;
+  }
+  return CHANNELS.map(function(_, i){ return i; });
+}
+
+function applyState(){
+  var vis = visibleIdx();
+  document.body.classList.toggle("focus-mode", state.mode !== "multi");
+  stage.style.setProperty("--cols",
+    state.mode !== "multi" ? 1 :
+    state.density === 4 ? 2 : 3);
+
+  CHANNELS.forEach(function(ch, i){
+    var isVis = vis.indexOf(i) >= 0;
+    cells[i].classList.toggle("hidden-cell", !isVis);
+    var isAudio = state.mode === "multi" ? i === state.audioIdx : i === state.focusIdx;
+    cells[i].classList.toggle("audio", isAudio && state.soundOn && !state.pausedAll);
+    cells[i].querySelector(".sound-btn").setAttribute("aria-pressed",
+      String(isAudio && state.soundOn));
+    chanList.children[i].setAttribute("aria-pressed", String(isAudio));
+
+    if (!ready[i] || !players[i]) return;
+    try {
+      if (isVis && !state.pausedAll){
+        players[i].playVideo();
+        if (isAudio && state.soundOn){ players[i].unMute(); players[i].setVolume(85); }
+        else players[i].mute();
+      } else {
+        players[i].mute(); players[i].pauseVideo();
+      }
+    } catch(e){}
+  });
+
+  /* toolbar / pills / dock */
+  document.getElementById("modeMulti").setAttribute("aria-pressed", String(state.mode === "multi"));
+  document.getElementById("modeRemote").setAttribute("aria-pressed", String(state.mode === "remote"));
+  document.getElementById("dockMulti").setAttribute("aria-pressed", String(state.mode === "multi"));
+  document.getElementById("dockSingle").setAttribute("aria-pressed", String(state.mode !== "multi"));
+  document.getElementById("densitySeg").style.display = state.mode === "multi" ? "" : "none";
+  document.querySelectorAll("#densitySeg button").forEach(function(b){
+    b.setAttribute("aria-pressed", String(Number(b.dataset.density) === state.density));
+  });
+  document.getElementById("pager").classList.toggle("show",
+    state.mode === "multi" && state.density === 4);
+  document.getElementById("pageInfo").textContent =
+    "第 " + (state.page + 1) + " / " + Math.ceil(CHANNELS.length / 4) + " 組";
+
+  var hearing = state.mode === "multi" ? state.audioIdx : state.focusIdx;
+  var pill = document.getElementById("soundPill");
+  pill.classList.toggle("on", state.soundOn && !state.pausedAll);
+  document.getElementById("soundText").textContent =
+    state.pausedAll ? "全部暫停中" :
+    state.soundOn ? "🔊 正在聽：" + CHANNELS[hearing].city + "場" :
+    "全部靜音 · 點 🔊 開聲音";
+  document.getElementById("muteAllBtn").setAttribute("aria-pressed", String(!state.soundOn));
+  document.getElementById("muteAllBtn").textContent = state.soundOn ? "🔇 全部靜音" : "🔊 開聲音";
+  document.getElementById("pauseAllBtn").setAttribute("aria-pressed", String(state.pausedAll));
+  document.getElementById("pauseAllBtn").textContent = state.pausedAll ? "▶ 全部播放" : "⏸ 全部暫停";
+  document.getElementById("focusMuteBtn").textContent = state.soundOn ? "🔊 聲音開" : "🔇 已靜音";
+  document.getElementById("focusMuteBtn").setAttribute("aria-pressed", String(state.soundOn));
+  document.getElementById("backBtn").textContent =
+    state.mode === "remote" ? "▦ 切回多開監視器" : "▦ 返回多開";
+  document.getElementById("hintLine").innerHTML =
+    state.mode === "multi"
+      ? "多開時每格都在播，<b>只有標「🔊 聲音中」的那一格出聲</b>。點任一格畫面＝放大專心看（其他格自動暫停）；按格子下方的 🔊 可以換聲音來源。"
+      : "現在專心看 <b>" + CHANNELS[state.focusIdx].city + "場</b>，其他場已暫停。返回多開後，聲音會回到你選定的 <b>" + CHANNELS[state.audioIdx].city + "場</b>。";
+  document.getElementById("chanNote").textContent =
+    state.mode === "multi"
+      ? "多開時點城市＝換聲音來源；單台時點城市＝直接切台。"
+      : "目前單台觀看中，點城市直接切台；聲音跟著畫面走。";
+
+  /* stat cards：反映實際狀態 */
+  document.getElementById("statChannels").innerHTML =
+    CHANNELS.length + " <small>場</small>";
+  document.getElementById("statPlaying").innerHTML = state.pausedAll
+    ? "0 <small>格</small>"
+    : vis.length + " <small>格</small>";
+  document.getElementById("statAudio").textContent =
+    (state.soundOn && !state.pausedAll) ? CHANNELS[hearing].city + "場" : "—";
+}
+
+function enterFocus(i){
+  state.focusIdx = i; state.mode = "focus";
+  state.soundOn = true; state.pausedAll = false;
+  applyState();
+  document.getElementById("workbench").scrollIntoView({ behavior:"smooth", block:"start" });
+  toast("⛶ " + CHANNELS[i].city + "場放大中，其他場已暫停");
+}
+function goMulti(){
+  state.mode = "multi";
+  if (state.density === 4) state.page = Math.floor(state.audioIdx / 4);
+  applyState();
+}
+function goSingle(){
+  state.mode = "remote"; state.soundOn = true; state.pausedAll = false;
+  applyState();
+  document.getElementById("workbench").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+document.getElementById("modeMulti").addEventListener("click", goMulti);
+document.getElementById("modeRemote").addEventListener("click", goSingle);
+document.getElementById("dockMulti").addEventListener("click", function(){
+  goMulti();
+  document.getElementById("workbench").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+document.getElementById("dockSingle").addEventListener("click", goSingle);
+document.getElementById("dockChan").addEventListener("click", function(){
+  document.getElementById("chanPanel").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+document.getElementById("dockHelp").addEventListener("click", function(){
+  document.getElementById("faq").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+document.querySelectorAll("#densitySeg button").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.density = Number(b.dataset.density);
+    if (state.density === 4) state.page = Math.floor(state.audioIdx / 4);
+    applyState();
+  });
+});
+document.getElementById("pagePrev").addEventListener("click", function(){
+  state.page = (state.page + 1) % 2; applyState();
+});
+document.getElementById("pageNext").addEventListener("click", function(){
+  state.page = (state.page + 1) % 2; applyState();
+});
+document.getElementById("backBtn").addEventListener("click", function(){
+  goMulti();
+  toast("▦ 回到多開，聲音：" + CHANNELS[state.audioIdx].city + "場");
+});
+function step(d){
+  state.focusIdx = (state.focusIdx + d + CHANNELS.length) % CHANNELS.length;
+  state.soundOn = true; state.pausedAll = false; applyState();
+  toast("▶ " + CHANNELS[state.focusIdx].city + "場 · " + CHANNELS[state.focusIdx].name);
+}
+document.getElementById("prevBtn").addEventListener("click", function(){ step(-1); });
+document.getElementById("nextBtn").addEventListener("click", function(){ step(1); });
+document.getElementById("muteAllBtn").addEventListener("click", function(){
+  state.soundOn = !state.soundOn; applyState();
+});
+document.getElementById("focusMuteBtn").addEventListener("click", function(){
+  state.soundOn = !state.soundOn; applyState();
+});
+document.getElementById("pauseAllBtn").addEventListener("click", function(){
+  state.pausedAll = !state.pausedAll; applyState();
+});
+document.getElementById("setAudioBtn").addEventListener("click", function(){
+  state.audioIdx = state.focusIdx; applyState();
+  toast("🔊 多開聲音來源改為：" + CHANNELS[state.audioIdx].city + "場");
+});
+document.getElementById("fsBtn").addEventListener("click", function(){
+  var v = cells[state.focusIdx].querySelector(".video");
+  if (v.requestFullscreen) v.requestFullscreen();
+});
+document.addEventListener("keydown", function(e){
+  if (state.mode === "multi") return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "Escape") document.getElementById("backBtn").click();
+});
+
+/* ---------- countdown (Asia/Taipei) ---------- */
+var TARGET = Date.UTC(2026, 11, 31, 16, 0, 0); /* 2027-01-01 00:00 台北 */
+function tick(){
+  var now = new Date();
+  var tpe = new Intl.DateTimeFormat("zh-TW", {
+    timeZone:"Asia/Taipei", month:"numeric", day:"numeric",
+    hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false
+  }).format(now);
+  document.getElementById("nowLine").textContent = "台北時間 " + tpe;
+  var el = document.getElementById("statCount");
+  var diff = TARGET - now.getTime();
+  if (diff <= 0){ el.textContent = "🎆 新年快樂"; return; }
+  var s = Math.floor(diff / 1000);
+  var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  el.textContent =
+    String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0") + ":" + String(sec).padStart(2,"0");
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- promo code ---------- */
+document.getElementById("copyBtn").addEventListener("click", function(){
+  function done(){ toast("✅ 代碼已複製：" + REFERRAL_CODE); }
+  function fallback(){
+    var box = document.getElementById("codeBox");
+    box.focus(); box.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ toast("代碼：" + REFERRAL_CODE + "（請手動複製）"); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(REFERRAL_CODE).then(done, fallback);
+  } else fallback();
+});
+
+var toastTimer;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+
+applyState();
+</script>
+<a id="line-share-btn" href="#" target="_blank" rel="noopener" style="position:fixed;right:16px;bottom:88px;z-index:9999;background:#06C755;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);font-family:system-ui,sans-serif">分享到 LINE</a><script>document.getElementById('line-share-btn').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(location.href);</script></body>
+</html>
